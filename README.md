@@ -53,7 +53,10 @@ paths. Other arguments go to `git diff`. Invalid patches produce an error instea
 of opening a partially parsed view.
 
 Use `Tab` or `h`/`l` to switch panes, arrows or `j`/`k` to navigate, and `q` or
-`Ctrl+C` to quit. Added and deleted lines have distinct colors; source-language
+`Ctrl+C` to quit. In the file list, use `PgUp`/`PgDown` to move a page or
+`Home`/`End` to jump to the first or last file.
+
+Added and deleted lines have distinct colors. Source-language
 syntax highlighting is optional and supplied by the embedding app.
 
 ## Quick start
@@ -203,9 +206,9 @@ task serve-wasm-site            # http://localhost:8000/ntdiff/
 ```
 
 The [examples module](./examples/go.mod) keeps Booba and font bundles out of the
-library's direct dependencies. Native and WASM builds use upstream Bubble Tea.
-`wasm.work` pins a browser-compatible clipboard fork for WASM builds. The browser
-runtime and WASM output are generated into `web/` and ignored by Git.
+library's direct dependencies. Native and WASM builds use the same Go modules
+without a separate workspace. The browser runtime and WASM output are generated
+into `web/` and ignored by Git.
 
 ## Migration
 

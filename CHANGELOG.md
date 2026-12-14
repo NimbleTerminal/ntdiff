@@ -1,5 +1,19 @@
 # `ntdiff` CHANGELOG
 
+## v0.1.2 (2026-12-14)
+
+### Changed
+
+- Show one changed file per row and keep the selection visible when resizing.
+  The new sidebar drops the Bubbles list's clipboard dependency.
+- Build the browser demo with upstream Bubble Tea v2.3.0 and Booba v0.14.0.
+  Remove the Bubble Tea and clipboard forks and the separate WASM workspace.
+- Update Bubbles to v2.2.2, nttypeset to v0.4.0, golang.org/x/image to
+  v0.49.0, and indirect Go dependencies.
+- Update the examples to ntpicture v0.3.1 and charmbracelet/x/ansi v0.12.0.
+- Update the GitHub Pages workflow to v7 of `actions/checkout`,
+  `actions/setup-go`, and `actions/setup-node`.
+
 ## v0.1.1 (2026-11-16)
 
 ### Changed
@@ -70,5 +84,6 @@ First tagged release, under `github.com/NimbleMarkets/ntdiff`.
 - Display-width-aware row padding and fork-marker placement regression tests.
 - Contributor Code of Conduct.
 
+[v0.1.2 changes](https://github.com/NimbleTerminal/ntdiff/compare/v0.1.1...v0.1.2)
 [v0.1.1 changes](https://github.com/NimbleTerminal/ntdiff/compare/v0.1.0...v0.1.1)
 [v0.1.0 changes](https://github.com/NimbleTerminal/ntdiff/compare/v0.0.1...v0.1.0)

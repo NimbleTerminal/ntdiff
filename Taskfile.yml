@@ -129,7 +129,6 @@ tasks:
   build-wasm:
     desc: 'Build the demo for WebAssembly'
     env:
-      GOWORK: '{{.ROOT_DIR}}/wasm.work'
       GOOS: js
       GOARCH: wasm
       CGO_ENABLED: '0'

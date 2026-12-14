@@ -109,7 +109,7 @@ func TestModelTreeNavigationAndReload(t *testing.T) {
 	}
 	d.Files[0].Hunks[0].Lines[0].Text = "edited"
 	m.LoadTree(d)
-	if m.selected != 0 || m.files.Index() != 0 || !strings.Contains(stripANSI(m.viewport.View()), "+edited") {
+	if m.selected != 0 || m.fileTop != 0 || !strings.Contains(stripANSI(m.viewport.View()), "+edited") {
 		t.Fatal("reload did not reflect tree")
 	}
 	m.LoadTree(nil)

@@ -3,7 +3,6 @@ package diff
 import (
 	"fmt"
 
-	"charm.land/bubbles/v2/list"
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -25,7 +24,8 @@ const (
 )
 
 type Model struct {
-	files       list.Model
+	fileLabels  []string
+	fileTop     int
 	viewport    viewport.Model
 	tree        *Diff
 	selected    int
@@ -36,16 +36,10 @@ type Model struct {
 }
 
 func NewModel() Model {
-	l := list.New([]list.Item{}, list.NewDefaultDelegate(), 0, 0)
-	l.Title = "Changed Files"
-	l.SetShowStatusBar(false)
-	l.SetFilteringEnabled(false)
-
 	vp := viewport.New()
 	vp.SetContent("No diff loaded")
 
 	return Model{
-		files:       l,
 		tree:        &Diff{},
 		viewport:    vp,
 		activeFocus: FocusFiles,
@@ -57,26 +51,19 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmd tea.Cmd
-	var cmds []tea.Cmd
-
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 
-		leftOuterWidth := m.width / 3
-		rightOuterWidth := m.width - leftOuterWidth
-		leftInnerWidth := leftOuterWidth - 2
-		rightInnerWidth := rightOuterWidth - 2
-		innerHeight := m.height - 3
+		m.revealFile()
+		w, h := m.DiffPaneSize()
+		m.viewport.SetWidth(w)
+		m.viewport.SetHeight(h)
 
-		m.files.SetSize(leftInnerWidth, innerHeight)
-		m.viewport.SetWidth(rightInnerWidth)
-		m.viewport.SetHeight(innerHeight)
-
-	case tea.KeyMsg:
-		switch msg.String() {
+	case tea.KeyPressMsg:
+		key := msg.String()
+		switch key {
 		case "q", "ctrl+c":
 			return m, tea.Quit
 		case "tab":
@@ -96,36 +83,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.showHelp = !m.showHelp
 			return m, nil
 		}
-	}
-
-	// Dispatch keys only to the focused panel to avoid navigation conflicts
-	_, isKey := msg.(tea.KeyMsg)
-	if isKey {
 		if m.activeFocus == FocusFiles {
-			prevIndex := m.files.Index()
-			m.files, cmd = m.files.Update(msg)
-			cmds = append(cmds, cmd)
-
-			// Automatically update diff preview on navigation
-			if m.files.Index() != prevIndex && len(m.tree.Files) > 0 {
-				m.selected = m.files.Index()
-				m.viewport.SetContent(RenderFile(m.tree.Files[m.selected]))
-				m.viewport.SetYOffset(0)
+			if key == "esc" {
+				return m, tea.Quit
 			}
-		} else {
-			m.viewport, cmd = m.viewport.Update(msg)
-			cmds = append(cmds, cmd)
+			m.navigateFiles(key)
+			return m, nil
 		}
-	} else {
-		// Non-key messages (e.g. WindowSizeMsg, MouseMsg) are sent to both
-		m.files, cmd = m.files.Update(msg)
-		cmds = append(cmds, cmd)
-
-		m.viewport, cmd = m.viewport.Update(msg)
-		cmds = append(cmds, cmd)
 	}
 
-	return m, tea.Batch(cmds...)
+	var cmd tea.Cmd
+	m.viewport, cmd = m.viewport.Update(msg)
+	return m, cmd
 }
 
 // SelectedFileIndex returns the selected file index, or -1 for an empty tree.
@@ -174,7 +143,7 @@ func (m Model) ViewWithDiffContent(diffContent string) tea.View {
 			BorderForeground(leftBorderColor).
 			Width(leftOuterWidth).
 			Height(innerHeight + 2).
-			Render(m.files.View())
+			Render(m.fileListView())
 
 		right := lipgloss.NewStyle().
 			Border(lipgloss.NormalBorder()).
@@ -229,24 +198,15 @@ func (m *Model) LoadTree(tree *Diff) {
 	}
 	m.tree = tree
 	m.selected = 0
-	items := make([]list.Item, len(tree.Files))
+	m.fileTop = 0
+	m.fileLabels = make([]string, len(tree.Files))
 	for i, f := range tree.Files {
 		additions, deletions := f.Stats()
-		items[i] = listItem{title: fmt.Sprintf("%s (+%d, -%d)", f.Path(), additions, deletions)}
+		m.fileLabels[i] = fmt.Sprintf("%s (+%d, -%d)", singleLinePath(f.Path()), additions, deletions)
 	}
-	m.files.SetItems(items)
-	m.files.ResetSelected()
 	m.viewport.SetYOffset(0)
 	m.viewport.SetContent("No diff loaded")
 	if len(tree.Files) > 0 {
 		m.viewport.SetContent(RenderFile(tree.Files[0]))
 	}
 }
-
-type listItem struct {
-	title string
-}
-
-func (i listItem) Title() string       { return i.title }
-func (i listItem) Description() string { return "" }
-func (i listItem) FilterValue() string { return i.title }
