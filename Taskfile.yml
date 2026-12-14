@@ -69,11 +69,11 @@ tasks:
       - go -C examples vet -mod=readonly ./...
 
   fuzz:
-    desc: 'Fuzz parsing, quoted paths, and token spans (10s per target by default)'
+    desc: 'Fuzz parsing, paths, token spans, and the file list (10s per target by default)'
     vars:
       FUZZTIME: '{{default "10s" .FUZZTIME}}'
     cmds:
-      - for: [FuzzParse, FuzzQuotedPaths, FuzzTokenSpans]
+      - for: [FuzzParse, FuzzQuotedPaths, FuzzTokenSpans, FuzzFileListNavigation, FuzzFileListPath]
         cmd: go test -mod=readonly ./diff -run='^$' -fuzz='^{{.ITEM}}$' -fuzztime={{.FUZZTIME}} -parallel=2
 
   ci:

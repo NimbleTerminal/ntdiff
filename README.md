@@ -231,15 +231,16 @@ GitHub Actions runs the same task before deploying Pages.
 
 ```sh
 task test                 # tests and fuzz seed cases in both modules
-task fuzz                 # three targets, 10 seconds each, two workers
+task fuzz                 # five targets, 10 seconds each, two workers
 task fuzz FUZZTIME=1m      # a longer campaign for each target
 task go-tidy              # update module files when dependencies change
 task check-site           # check already-built assets and both WASM views
 ```
 
 Fuzzing checks parser line numbers and hunk counts (including partial trees),
-quoted paths, and text preservation under arbitrary token ranges. Go saves
-failing inputs under `diff/testdata/fuzz` for reproduction and regression tests.
+quoted paths, and text preservation under arbitrary token ranges. It also checks
+sidebar navigation across resizes and reloads, and filename rendering at narrow
+widths. Go saves failing inputs under `diff/testdata/fuzz` for regression tests.
 Module tidiness checks in CI do not rewrite files.
 
 Contributions and feedback are welcome. Please follow our
