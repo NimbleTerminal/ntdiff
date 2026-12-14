@@ -127,7 +127,7 @@ tasks:
       - go -C examples run ./demo {{.CLI_ARGS}}
 
   build-wasm:
-    desc: 'Build the demo with the pinned browser bridge'
+    desc: 'Build the demo for WebAssembly'
     env:
       GOWORK: '{{.ROOT_DIR}}/wasm.work'
       GOOS: js

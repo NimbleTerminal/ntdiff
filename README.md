@@ -203,9 +203,9 @@ task serve-wasm-site            # http://localhost:8000/ntdiff/
 ```
 
 The [examples module](./examples/go.mod) keeps Booba and font bundles out of the
-library's direct dependencies. `wasm.work` pins browser-compatible Bubble Tea and
-clipboard forks; native builds use upstream Bubble Tea. The browser runtime and
-WASM output are generated into `web/` and ignored by Git.
+library's direct dependencies. Native and WASM builds use upstream Bubble Tea.
+`wasm.work` pins a browser-compatible clipboard fork for WASM builds. The browser
+runtime and WASM output are generated into `web/` and ignored by Git.
 
 ## Migration
 
