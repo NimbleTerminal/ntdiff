@@ -72,6 +72,10 @@ func FuzzFileListNavigation(f *testing.F) {
 // Paths may contain arbitrary bytes. Each label must stay on one terminal row.
 func FuzzFileListPath(f *testing.F) {
 	f.Add("src/main.go", uint8(32))
+	f.Add("evil\u202Etxt.exe", uint8(32))
+	f.Add("\u202A\u202B\u202C\u202D\u2066\u2067\u2068\u2069", uint8(24))
+	f.Add("line\u2028paragraph\u2029end", uint8(32))
+	f.Add("zero\u200B\u200C\u200Dwidth", uint8(20))
 	f.Add("a\n\r\t\x1b[31m\xff", uint8(24))
 	f.Add("界e\u0301👩‍💻", uint8(6))
 	f.Add("", uint8(1))
@@ -81,8 +85,10 @@ func FuzzFileListPath(f *testing.F) {
 		}
 		m := NewModel()
 		m.LoadTree(&Diff{Files: []File{{NewPath: path}}})
-		if strings.IndexFunc(m.fileLabels[0], unicode.IsControl) >= 0 {
-			t.Fatalf("control character in label %q", m.fileLabels[0])
+		for _, r := range m.fileLabels[0] {
+			if unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) {
+				t.Fatalf("unexpected %U in label %q", r, m.fileLabels[0])
+			}
 		}
 		width := int(cells)
 		m.width, m.height = (width+2)*3, 4
